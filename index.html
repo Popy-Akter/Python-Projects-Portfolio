@@ -1,6 +1,186 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pennywise | Expense Tracker</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="app"><header><span class="eyebrow">PYTHON PROJECTS PORTFOLIO</span><h1>Pennywise</h1><p>A simple view of where your money goes.</p></header>
-<section class="summary"><article><span>Total spent</span><strong id="total">৳0.00</strong></article><article><span>Transactions</span><strong id="number">0</strong></article></section>
-<section class="panel"><h2>Add an expense</h2><form id="expense-form"><input id="description" placeholder="What did you spend on?" required maxlength="80"><input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount (BDT)" required><select id="category"><option>Food</option><option>Transport</option><option>Bills</option><option>Shopping</option><option>Other</option></select><button>Add expense</button></form>
-<div class="section-title"><h2>Recent expenses</h2><button id="clear" class="secondary">Clear all</button></div><div id="breakdown" class="breakdown"></div><ul id="expense-list"></ul><p id="empty" class="empty">No expenses yet. Add one above.</p></section><footer>Built with HTML, CSS and JavaScript · Data stays in this browser</footer></main><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Popy Akter — Python, Data Science, AI Data Training and LLM evaluation professional portfolio.">
+  <title>Popy Akter | Python & AI Portfolio</title>
+  <style>
+    :root {
+      --bg: #f6f8fc; --surface: #ffffff; --ink: #172033; --muted: #647087;
+      --primary: #6657d9; --primary-dark: #4f42b7; --line: #e6e9f1;
+      --soft: #efedff; --shadow: 0 18px 50px rgba(30, 35, 70, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink); background: var(--bg); line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1100px, calc(100% - 40px)); margin: auto; }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92);
+      backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    nav { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { font-weight: 800; letter-spacing: -.4px; font-size: 1.08rem; }
+    .brand span { color: var(--primary); }
+    .navlinks { display: flex; gap: 24px; align-items: center; color: var(--muted); font-size: .92rem; }
+    .navlinks a:hover { color: var(--primary); }
+    .hero { padding: 76px 0 68px; background: radial-gradient(circle at 85% 15%, #e9e6ff 0, transparent 32%), linear-gradient(135deg,#fff 0%,#f5f4ff 100%); }
+    .hero-grid { display: grid; grid-template-columns: 1.3fr .7fr; gap: 55px; align-items: center; }
+    .eyebrow { display: inline-block; padding: 7px 13px; background: var(--soft); color: var(--primary-dark);
+      border-radius: 99px; font-weight: 700; font-size: .82rem; }
+    h1 { margin: 18px 0 12px; font-size: clamp(2.4rem, 6vw, 4.35rem); line-height: 1.08; letter-spacing: -2px; }
+    h1 span { color: var(--primary); }
+    .lead { max-width: 650px; color: var(--muted); font-size: 1.12rem; margin: 0 0 25px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 18px; border-radius: 10px;
+      font-weight: 700; border: 1px solid var(--line); background: white; }
+    .btn.primary { color: white; background: var(--primary); border-color: var(--primary); }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(40,35,100,.12); }
+    .photo-wrap { width: min(300px, 100%); aspect-ratio: 1; justify-self: center; border-radius: 28px;
+      padding: 9px; background: white; box-shadow: var(--shadow); transform: rotate(2deg); }
+    .photo-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; border-radius: 21px; display: block; }
+    section { padding: 68px 0; }
+    .section-head { margin-bottom: 28px; }
+    .section-head small { color: var(--primary); text-transform: uppercase; letter-spacing: 1.8px; font-weight: 800; }
+    h2 { margin: 6px 0 0; font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -.8px; }
+    .intro { color: var(--muted); max-width: 760px; margin-top: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 17px; padding: 24px; box-shadow: 0 7px 24px rgba(30,35,70,.035); }
+    .card h3 { margin: 0 0 8px; font-size: 1.12rem; }
+    .card p { color: var(--muted); margin: 0; }
+    .taglist { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+    .tag { padding: 7px 11px; border-radius: 8px; background: #f0f1f8; color: #46516a; font-size: .86rem; font-weight: 650; }
+    .project { display: flex; flex-direction: column; gap: 14px; }
+    .project .project-link { color: var(--primary-dark); font-weight: 750; margin-top: auto; }
+    .project .project-link:hover { text-decoration: underline; }
+    .project-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--soft); color: var(--primary); font-size: 1.25rem; }
+    .experience-list { display: grid; gap: 14px; }
+    .experience { display: grid; grid-template-columns: 12px 1fr; gap: 16px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); margin-top: 9px; box-shadow: 0 0 0 5px var(--soft); }
+    .experience p { margin: 4px 0 0; color: var(--muted); }
+    .contact { background: #191b35; color: white; }
+    .contact .section-head small { color: #bcb5ff; }
+    .contact p { color: #c6c8d8; max-width: 680px; }
+    .contact .btn { background: white; color: #242342; border-color: white; }
+    footer { padding: 22px 0; text-align: center; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 30px, 600px); }
+      nav { min-height: 62px; }
+      .navlinks { gap: 12px; font-size: .82rem; }
+      .hero { padding: 48px 0; }
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .photo-wrap { grid-row: 1; width: min(220px, 65vw); }
+      h1 { letter-spacing: -1.2px; }
+      section { padding: 52px 0; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) { .navlinks { gap: 9px; } .navlinks a { font-size: .76rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="#home">Popy<span>.</span></a>
+      <div class="navlinks">
+        <a href="#about">About</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Python • Data Science • AI</span>
+          <h1>Hi, I'm <span>Popy Akter.</span></h1>
+          <p class="lead">Computer Science graduate with professional experience in Python development, Data Science, AI data training, and research-focused work.</p>
+          <p class="intro">I enjoy solving problems, working with data, and helping improve the quality and reliability of AI systems.</p>
+          <div class="actions">
+            <a class="btn primary" href="#projects">Explore Projects</a>
+            <a class="btn" href="https://linkedin.com/in/popy-akter-1306a5280" target="_blank" rel="noopener noreferrer">LinkedIn Profile ↗</a>
+            <a class="btn" href="https://github.com/Popy-Akter" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+        <div class="photo-wrap">
+          <img src="popy-profile.jpg" alt="Popy Akter profile photo">
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="section-head"><small>About Me</small><h2>Turning data and code into useful solutions</h2></div>
+        <p class="intro">I have a Computer Science and Engineering background and experience across LLM-related Python work, Data Science projects, mathematical research analysis, and AI data training. My interests include Python development, data analysis, AI/ML, and evaluating AI-generated content for quality and accuracy.</p>
+        <div class="taglist">
+          <span class="tag">Python Development</span><span class="tag">Data Science</span><span class="tag">Data Analysis</span>
+          <span class="tag">AI &amp; Machine Learning</span><span class="tag">LLM Evaluation</span>
+          <span class="tag">AI Data Training</span><span class="tag">Research Analysis</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" style="background:#fff">
+      <div class="wrap">
+        <div class="section-head"><small>Professional Background</small><h2>Experience</h2></div>
+        <div class="experience-list">
+          <article class="experience"><span class="dot"></span><div><h3>LLM Python Developer — Turing</h3><p>Python-focused work connected to LLM projects and development tasks.</p></div></article>
+          <article class="experience"><span class="dot"></span><div><h3>Data Science — Turing</h3><p>Data Science project experience involving analytical and data-focused work.</p></div></article>
+          <article class="experience"><span class="dot"></span><div><h3>Research Analyst – Math — Turing</h3><p>Research and mathematical analysis across project-based work.</p></div></article>
+          <article class="experience"><span class="dot"></span><div><h3>AI Data Trainer / Coding Expert — Outlier</h3><p>AI training and evaluation tasks involving coding-related content and quality review.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="wrap">
+        <div class="section-head"><small>Selected Work</small><h2>Projects</h2><p class="intro">A selection of practical projects. More projects will be added as they are completed.</p></div>
+        <div class="grid">
+          <article class="card project">
+            <div class="project-icon">✓</div>
+            <div><h3>To-Do List App</h3><p>A simple task-management web app to add, organize, and track everyday tasks.</p></div>
+            <a class="project-link" href="01-todo-list-app/" target="_blank" rel="noopener noreferrer">View Project ↗</a>
+          </article>
+          <article class="card project">
+            <div class="project-icon">৳</div>
+            <div><h3>Pennywise Expense Tracker</h3><p>A personal expense-tracking web app for recording expenses and reviewing spending.</p></div>
+            <a class="project-link" href="02-personal-expense-tracker/" target="_blank" rel="noopener noreferrer">View Project ↗</a>
+          </article>
+          <article class="card project">
+            <div class="project-icon">▦</div>
+            <div>
+              <h3>Python Data Quality Analyzer</h3>
+              <p>A Python and Pandas tool for checking CSV datasets and generating a data-quality overview. It identifies missing values, duplicate rows, column data types, numeric summaries, and potential outliers to help prepare data for further analysis.</p>
+            </div>
+            <div class="taglist">
+              <span class="tag">Python</span><span class="tag">Pandas</span><span class="tag">CSV</span><span class="tag">Data Quality</span>
+            </div>
+            <a class="project-link" href="https://github.com/Popy-Akter/Python-Projects-Portfolio" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section style="background:#fff" id="skills">
+      <div class="wrap">
+        <div class="section-head"><small>Toolkit</small><h2>Skills &amp; Focus Areas</h2></div>
+        <div class="grid">
+          <div class="card"><h3>Programming &amp; Data</h3><p>Python, Data Analysis, Data Science, Pandas, data quality review.</p></div>
+          <div class="card"><h3>AI &amp; Research</h3><p>LLM evaluation, AI data training, coding response review, research analysis.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="wrap">
+        <div class="section-head"><small>Let's Connect</small><h2>Have a project or opportunity?</h2></div>
+        <p>I'm open to connecting about Python, Data Science, AI data training, and related remote opportunities.</p>
+        <div class="actions">
+          <a class="btn" href="https://linkedin.com/in/popy-akter-1306a5280" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ↗</a>
+          <a class="btn" href="https://github.com/Popy-Akter" target="_blank" rel="noopener noreferrer">View GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap">© 2026 Popy Akter. Built with care.</div></footer>
+</body>
+</html>
